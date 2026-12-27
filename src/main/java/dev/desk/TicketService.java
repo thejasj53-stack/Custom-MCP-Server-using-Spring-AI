@@ -41,16 +41,16 @@ public class TicketService {
     }
 
     @Transactional
-    public Ticket.View create(String title, String priority) {
+    public Ticket.View create(String title, String priority, String location) {
         requireWrite();
         if (!List.of("LOW", "MEDIUM", "HIGH").contains(String.valueOf(priority))) {
             throw new IllegalArgumentException("Use LOW, MEDIUM or HIGH.");
         }
-        return save(new Ticket(title, Ticket.Priority.valueOf(priority)));
+        return save(new Ticket(title, Ticket.Priority.valueOf(priority), location));
     }
 
     @Transactional
-    public Ticket.View advance(Long id, String status, Long expectedVersion) {
+    public Ticket.View advance(Long id, String status, Long expectedVersion, String resolution) {
         requireWrite();
         if (expectedVersion == null || expectedVersion < 0) {
             throw new IllegalArgumentException("Provide the current ticket version.");
@@ -59,7 +59,7 @@ public class TicketService {
             throw new IllegalArgumentException("Use IN_PROGRESS or RESOLVED.");
         }
         var ticket = find(id);
-        ticket.advance(Ticket.Status.valueOf(status), expectedVersion);
+        ticket.advance(Ticket.Status.valueOf(status), expectedVersion, resolution);
         return save(ticket);
     }
 

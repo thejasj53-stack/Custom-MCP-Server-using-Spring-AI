@@ -1,39 +1,46 @@
-# Custom MCP Server using Spring AI
+# Lab Desk
 
-**Desk MCP** gives an AI assistant five tools for managing support tickets. The included web client lets you inspect the JSON-RPC messages behind each operation without an LLM account.
+A small issue register for a college computer lab, built with Java 21, Spring Boot and Spring AI.
 
-[Try the public playground](https://desk-mcp-thejas.doublefox32.chatgpt.site/) · [View builds](https://github.com/thejasj53-stack/Custom-MCP-Server-using-Spring-AI/actions/workflows/verify.yml) · [MCP tools](src/main/java/dev/desk/TicketTools.java)
+[Try the demo](https://desk-mcp-thejas.doublefox32.chatgpt.site/)
 
-The public playground simulates the tools inside the browser with sample data and schemas exported from the server. Reload to reset it. The same interface served by the JAR calls the actual Spring AI server and persists tickets.
+Suppose the monitor on PC 14 goes blank halfway through a lab. You can search for that PC, see if someone has already reported it and look up what fixed it last time. If it’s a new problem, report it, start work and leave a short note when it’s fixed.
 
-## Run locally
+The public demo uses example issues in your browser. Refreshing the page resets them. Run the Java app to save issues and connect an MCP client.
 
-Use Java 21 and Maven 3.9+. No API key or external database is required.
+## Run it
+
+With Java 21 and Maven 3.9 installed, run these commands from the project folder.
 
 ```sh
-git clone https://github.com/thejasj53-stack/Custom-MCP-Server-using-Spring-AI.git
-cd Custom-MCP-Server-using-Spring-AI
 mvn clean verify
 java -jar target/desk-mcp.jar
 ```
 
-Open **http://127.0.0.1:8080**. For a compatible MCP client, select Streamable HTTP and use `http://127.0.0.1:8080/mcp`. The HTTP server is stateless with respect to MCP sessions. Tickets persist in H2 under `./data` in your working directory.
+Open [localhost:8080](http://127.0.0.1:8080). The register starts empty. H2 saves the data under `./data`.
 
-### Try a complete workflow
+## Where MCP fits in
 
-1. Create a high-priority ticket called **VPN disconnects after login**.
-2. Select **Start work**. Inspect the request and find `expectedVersion: 0`. Switch to **Response** to see the new version.
-3. Resolve the ticket and open **History**. The three entries record OPEN → IN_PROGRESS → RESOLVED.
-4. Click **Tools** to inspect the tool schemas exposed by the server.
+The web page calls the same five tools an AI assistant can use. Expand **MCP tools & requests** below the register to see the JSON messages. The page works without an API key.
 
-### Connect a desktop assistant over stdio
+| Tool | What it does |
+| --- | --- |
+| `list_tickets` | Returns the 50 most recently updated issues |
+| `get_ticket` | Looks up one issue by ID |
+| `create_ticket` | Records a problem, priority and optional location |
+| `advance_ticket` | Starts work or resolves an issue with an optional fix |
+| `ticket_history` | Lists the status changes with timestamps |
 
-Use this configuration in a client that accepts `mcpServers`. Replace both paths with absolute paths on your machine. The database path must be writable. The JDBC URL omits the H2 file extension.
+The web form asks for a location and a fix. Both fields are optional in the MCP tools so older clients still work. Search and status filters run in the browser over the 50 loaded issues.
+
+To try it with an assistant, add `http://127.0.0.1:8080/mcp` as a Streamable HTTP server in your MCP client. Try asking “Is there an open issue for PC 14 in Lab 2? Check before creating another one.”
+
+For a desktop client that launches servers over stdio, replace the two paths below with absolute paths. Stop the HTTP server first if you use the same H2 file.
 
 ```json
 {
   "mcpServers": {
-    "desk": {
+    "lab-desk": {
       "command": "java",
       "args": ["-jar", "/absolute/path/to/desk-mcp.jar", "--spring.profiles.active=stdio"],
       "env": {"DESK_DB_URL": "jdbc:h2:file:/absolute/path/to/data/desk"}
@@ -42,58 +49,26 @@ Use this configuration in a client that accepts `mcpServers`. Replace both paths
 }
 ```
 
-Stop the HTTP instance before using the same H2 file in another process. PostgreSQL supports multiple processes. The stdio profile disables the web server and keeps logs off stdout.
+## A case worth testing
 
-Try asking your assistant, “List open tickets. Show me the highest-priority one and ask me before starting work.” The client handles model access and approval prompts.
+Open the local register in two tabs. Select the same open issue in both and click **Start work** in one tab. Now click **Start work** in the other. The second update fails because it still has the old version. Refresh that tab and you’ll see the change.
 
-## Tool contract
+[Ticket.java](src/main/java/dev/desk/Ticket.java) checks the version sent by the client. JPA also checks it when writing to the database in case two requests arrive together. [TicketService.java](src/main/java/dev/desk/TicketService.java) saves the issue and its history entry in one transaction. The five tool definitions are in [TicketTools.java](src/main/java/dev/desk/TicketTools.java).
 
-| Tool | Arguments | Result |
-| --- | --- | --- |
-| `list_tickets` | None | Up to 50 tickets, newest updates first |
-| `get_ticket` | `id` | Current status, priority and version |
-| `create_ticket` | `title`, `priority` | New OPEN ticket at version 0 |
-| `advance_ticket` | `id`, `status`, `expectedVersion` | Updated ticket or a conflict error |
-| `ticket_history` | `id` | Chronological status changes |
+## Database and access
 
-Priorities are LOW, MEDIUM and HIGH. A stale update returns an MCP tool error. Fetch the latest version and check with the user before retrying. Creation is non-idempotent, so check the queue before repeating an interrupted request.
+For PostgreSQL, set `POSTGRES_PASSWORD` in the shell and run `docker compose up --build`. The database uses a named volume. To supply a different database, set `DESK_DB_URL`, `DESK_DB_USER` and `DESK_DB_PASSWORD`.
 
-## Design
+The Java server is for local use. It has no login or per-user permissions. Keep it on loopback, use sample data and enable approval for changes in your MCP client. Pass `--desk.read-only=true` to the JAR to disable writes.
 
-```text
-Desktop assistant (stdio)   Web client or MCP host (HTTP)
-           └───────────────┬───────────────┘
-                   Spring AI @McpTool
-                           │
-                     TicketService
-                 validation + transactions
-                           │
-                  JPA ticket and event
-                           │
-                    H2 or PostgreSQL
-```
+## Checks
 
-- The service checks the version supplied by the client. JPA optimistic locking also checks concurrent updates at flush time.
-- A status change and its history entry commit in one transaction. A unique constraint prevents duplicate revisions per ticket.
-- [TicketTools](src/main/java/dev/desk/TicketTools.java) maps errors to MCP responses. [TicketService](src/main/java/dev/desk/TicketService.java) owns transactions. [Ticket](src/main/java/dev/desk/Ticket.java) enforces transitions.
-
-### Security scope
-
-Designed for one trusted local user. The default HTTP server binds to loopback and has no account authentication. Do not expose it to the internet or use real customer data. Tool hints and the server instructions request confirmation. Enable approval in the MCP client to enforce human review. For read-only use, pass `--desk.read-only=true` to the JAR. Treat ticket titles as untrusted text.
-
-For a shared deployment add authentication, tenant isolation, explicit authorization, rate limits and managed schema migrations. The local project uses Hibernate schema updates for convenience.
-
-## PostgreSQL with Docker Compose
-
-Set `POSTGRES_PASSWORD` in your shell, then run `docker compose up --build`. The database stays on the Compose network. A named volume persists data across `docker compose down`. To connect an existing database instead, set `DESK_DB_URL`, `DESK_DB_USER` and `DESK_DB_PASSWORD` before launching the JAR.
-
-## Verification
+`mvn clean verify` runs the Java tests and builds the JAR. To test the packaged server over both transports and check the browser demo, run the following with Python 3 and Node 24.
 
 ```sh
-mvn clean verify
 python3 scripts/smoke.py --http
 python3 scripts/smoke.py
 node demo/test.mjs
 ```
 
-The Python checks launch the packaged JAR against isolated in-memory databases, negotiate MCP, discover all five tools and exercise valid and stale updates. The HTTP check needs port 18081. The browser adapter test uses Node 24. To refresh the static playground, run `python3 scripts/smoke.py --http --export` and then `sh scripts/build-demo.sh`. Serve the resulting `target/demo` directory with a static HTTP server.
+The smoke tests use temporary databases. The HTTP check uses port 18081. To update the demo after a tool schema change, run `python3 scripts/smoke.py --http --export` followed by `sh scripts/build-demo.sh`. The static files go into `target/demo`.

@@ -61,12 +61,14 @@ try:
         Path("demo/tools.json").write_text(json.dumps(catalog, indent=2) + "\n")
     assert not call("list_tickets")
     call("create_ticket", True, title=" ", priority="HIGH")
-    ticket = call("create_ticket", title="Reset VPN access", priority="HIGH")
+    ticket = call("create_ticket", title="Monitor goes blank", priority="HIGH", location="Lab 2")
+    assert ticket["location"] == "Lab 2"
     key = ticket["id"]
     assert call("get_ticket", id=key)["status"] == "OPEN"
     call("advance_ticket", id=key, status="IN_PROGRESS", expectedVersion=0)
     call("advance_ticket", True, id=key, status="RESOLVED", expectedVersion=0)
-    call("advance_ticket", id=key, status="RESOLVED", expectedVersion=1)
+    call("advance_ticket", id=key, status="RESOLVED", expectedVersion=1, resolution="Replaced cable")
+    assert call("get_ticket", id=key)["resolution"] == "Replaced cable"
     assert [e["version"] for e in call("ticket_history", id=key)] == [0, 1, 2]
     assert call("list_tickets")[0]["status"] == "RESOLVED"
     print("PASS", "HTTP" if http else "stdio", info["protocolVersion"], "all five tools")

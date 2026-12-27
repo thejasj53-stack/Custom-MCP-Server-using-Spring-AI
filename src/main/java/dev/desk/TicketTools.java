@@ -40,16 +40,18 @@ public class TicketTools {
     @McpTool(name = "create_ticket", description = "Create an OPEN support ticket after user confirmation.",
             annotations = @McpAnnotations(destructiveHint = false, openWorldHint = false))
     public CallToolResult create(@McpToolParam(description = "Issue summary, 1 to 120 characters") String title,
-                                 @McpToolParam(description = "LOW, MEDIUM or HIGH") String priority) {
-        return result(() -> service.create(title, priority));
+                                 @McpToolParam(description = "LOW, MEDIUM or HIGH") String priority,
+                                 @McpToolParam(required = false, description = "Lab or PC number, up to 60 characters") String location) {
+        return result(() -> service.create(title, priority, location));
     }
 
     @McpTool(name = "advance_ticket", description = "After confirmation, move OPEN to IN_PROGRESS or IN_PROGRESS to RESOLVED.",
             annotations = @McpAnnotations(openWorldHint = false))
     public CallToolResult advance(@McpToolParam(description = "Ticket ID") Long id,
                                   @McpToolParam(description = "IN_PROGRESS or RESOLVED") String status,
-                                  @McpToolParam(description = "Version returned by get_ticket") Long expectedVersion) {
-        return result(() -> service.advance(id, status, expectedVersion));
+                                  @McpToolParam(description = "Version returned by get_ticket") Long expectedVersion,
+                                  @McpToolParam(required = false, description = "Fix when resolving, up to 300 characters") String resolution) {
+        return result(() -> service.advance(id, status, expectedVersion, resolution));
     }
 
     private CallToolResult result(Supplier<?> action) {

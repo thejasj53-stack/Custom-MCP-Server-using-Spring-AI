@@ -1,53 +1,73 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Explore five support ticket tools from a Spring AI MCP server. Inspect requests and responses as you work through a ticket.">
-<title>Desk MCP · Tool playground</title>
-<link rel="stylesheet" href="style.css">
-<script type="module" src="app.js"></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lab Desk | Issue register</title>
+  <meta name="description" content="Track computer lab issues by room and PC, record fixes and inspect the Spring AI MCP tools behind the register.">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
 </head>
 <body>
-<header><nav>
-<b class="brand"><svg width="34" height="34" viewBox="0 0 36 36" fill="none" aria-hidden="true"><rect width="36" height="36" fill="#5945db" rx="10"/><path d="M9 13h12l6 6-6 6H9l6-6-6-6Z" stroke="white" stroke-width="2.5" stroke-linejoin="round"/><path d="M12 8h11l6 6" stroke="#c6bbff" stroke-width="2.5" stroke-linecap="round"/></svg>Desk MCP</b>
-<button class="plain" id="guide">How it works</button>
-<a href="https://github.com/thejasj53-stack/Custom-MCP-Server-using-Spring-AI" target="_blank" rel="noopener">GitHub ↗</a>
-</nav></header>
+<header>
+  <nav>
+    <svg width="31" height="28" viewBox="0 0 31 28" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+      <rect x="2" y="3" width="27" height="18" rx="2"/><path d="M11 21v4m9-4v4M7 25h17M7 8l4 4-4 4m7-1h6"/>
+    </svg>
+    <b>Lab Desk</b>
+    <a href="https://github.com/thejasj53-stack/Custom-MCP-Server-using-Spring-AI" target="_blank" rel="noopener">GitHub ↗</a>
+  </nav>
+</header>
 <main>
-<div class="intro"><div><h1>Tool playground</h1>
-<p>Work through a support ticket and inspect each MCP call.</p></div>
-<div class="mode" id="mode">Connecting…</div></div>
-<section class="grid">
-<article class="desk">
-<div class="bar"><h2>Tickets <span id="count"></span></h2>
-<button id="refresh" title="List tickets" aria-label="Refresh tickets">↻</button>
-<button class="primary" id="new">＋ New ticket</button></div>
-<div id="filters" role="group" aria-label="Filter tickets"></div>
-<div id="tickets"></div>
-<div class="selection" id="selection"></div>
-</article>
-<article class="terminal">
-<div class="bar"><h2><span class="codeIcon">&gt;_</span> MCP inspector</h2>
-<button id="catalog">Tools <span id="toolCount"></span></button></div>
-<div class="call"><span id="method"></span><span id="result" aria-live="polite"></span></div>
-<div class="tabs"><button id="request">Request</button><button id="response">Response</button><button id="copy">Copy</button></div>
-<pre tabindex="0"><code id="json"></code></pre>
-<div class="bottom"><span>JSON-RPC 2.0</span><span id="callId"></span></div>
-</article>
-</section>
-<footer><span id="detail"></span><button id="reset" hidden>Reset demo</button></footer>
-<div role="alert" id="error"></div>
+  <div class="top">
+    <h1>Issue register</h1>
+    <button class="primary" id="new">+ Report issue</button>
+  </div>
+  <div id="error" role="alert"></div>
+  <div class="layout">
+    <section aria-label="Issue list">
+      <div class="toolbar">
+        <input id="search" type="search" aria-label="Search issues" placeholder="Search issue, room or PC">
+        <select id="filter" aria-label="Filter by status">
+          <option value="ALL">All statuses</option>
+          <option value="OPEN">Open</option>
+          <option value="IN_PROGRESS">In progress</option>
+          <option value="RESOLVED">Resolved</option>
+        </select>
+      </div>
+      <div class="columns" aria-hidden="true"><span>No.</span><span>Issue / Location</span><span>Priority</span><span>Status</span></div>
+      <div id="tickets"></div>
+      <div class="foot"><span id="count"></span><button id="refresh">Refresh</button></div>
+    </section>
+    <aside id="selection" aria-live="polite"></aside>
+  </div>
+  <div class="foot" id="mode"><span id="detail">Loading issues…</span><button id="reset" hidden>Reset demo</button></div>
+  <details id="inspector">
+    <summary>MCP tools &amp; requests</summary>
+    <div class="tools">
+      <label for="calls">Recent calls</label><select id="calls"></select>
+      <button id="catalog">List tools</button>
+    </div>
+    <div class="tools"><button id="request">Request</button><button id="response">Response</button><button id="copy">Copy</button></div>
+    <pre tabindex="0" id="json"></pre>
+  </details>
 </main>
 <dialog id="formDialog">
-<form id="create">
-<h2>New ticket</h2><label>Issue summary<input name="title" required maxlength="120" placeholder="e.g. VPN disconnects after login" autofocus></label>
-<label>Priority<select name="priority"><option value="LOW">Low</option><option selected value="MEDIUM">Medium</option><option value="HIGH">High</option></select></label>
-<div class="actions"><button type="button" data-close>Cancel</button><button class="primary">Create ticket</button></div>
-</form></dialog>
-<dialog id="info"><h2>How it works</h2>
-<p>Desk MCP gives an AI assistant five tools for managing support tickets. This playground acts as the client so you can see each call without an AI account.</p>
-<ol><li>Create a ticket or select one to fetch its details.</li><li>Start work, then resolve it. Each update sends the last known version so stale edits can be rejected.</li><li>Choose History to see the recorded changes. Switch between Request and Response in the inspector.</li></ol>
-<p id="explain"></p><div class="actions"><a href="https://github.com/thejasj53-stack/Custom-MCP-Server-using-Spring-AI#readme" target="_blank" rel="noopener">Run with Java ↗</a><button class="primary" data-close>Got it</button></div>
+  <form id="create">
+    <h2>Report an issue</h2>
+    <label>What’s wrong?<input name="title" required maxlength="120" pattern=".*\S.*" placeholder="e.g. Keyboard stops responding" autofocus></label>
+    <label>Room or PC number<input name="location" required maxlength="60" pattern=".*\S.*" placeholder="Lab 2 / PC 08"></label>
+    <label>Priority<select name="priority"><option value="LOW">Low</option><option selected value="MEDIUM">Medium</option><option value="HIGH">High</option></select></label>
+    <div class="actions"><button type="button" data-close>Cancel</button><button class="primary">Save issue</button></div>
+  </form>
 </dialog>
-</body></html>
+<dialog id="closeDialog">
+  <form id="resolve">
+    <h2>Resolve issue</h2>
+    <p id="resolving"></p>
+    <label>What fixed it?<textarea name="resolution" required maxlength="300" rows="4" autofocus></textarea></label>
+    <div class="actions"><button type="button" data-close>Cancel</button><button class="primary">Mark resolved</button></div>
+  </form>
+</dialog>
+</body>
+</html>

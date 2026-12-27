@@ -1,11 +1,17 @@
 // Browser-only adapter for the public playground. Never shipped inside the Java server.
 export function sandbox(catalog) {
-  const titles = ['Exported report is missing rows', 'Update billing address',
-    'VPN disconnects after login', 'Password reset email delayed']
-  const tickets = titles.map((title, i) => ({
-    id: 1042 - i, title, priority: ['HIGH','LOW','MEDIUM','MEDIUM'][i],
-    status: ['OPEN','OPEN','IN_PROGRESS','RESOLVED'][i], version: [0,0,1,2][i],
-    updatedAt: new Date(Date.now() - (i + 1) * 3600000).toISOString()
+  const samples = [
+    ['Monitor goes blank after login', 'Lab 2 / PC 14', 'HIGH', 0, 9],
+    ['MySQL service won’t start', 'DBMS lab / PC 06', 'HIGH', 1, 26],
+    ['Spacebar sticks', 'Lab 1 / PC 03', 'LOW', 0, 58],
+    ['Projector only shows a blue screen', 'Seminar hall', 'MEDIUM', 1, 114],
+    ['Can’t print lab records', 'Print room', 'MEDIUM', 2, 1470, 'Cleared a stuck job and restarted the print queue.'],
+    ['No network on the last row', 'Lab 3', 'HIGH', 2, 1640, 'Replaced the cable between the two switches.']
+  ]
+  const tickets = samples.map(([title,location,priority,version,age,resolution],i) => ({
+    id: 38 - i, title, location, priority, version, resolution:resolution || null,
+    status: ['OPEN','IN_PROGRESS','RESOLVED'][version],
+    updatedAt: new Date(Date.now() - age*60000).toISOString()
   }))
   const history = new Map()
   const event = t => ({version:t.version,status:t.status,changedAt:t.updatedAt})
@@ -21,8 +27,10 @@ export function sandbox(catalog) {
       const title = args.title?.trim()
       if (!title || title.length > 120) throw Error('Provide a title of 1 to 120 characters.')
       if (!['HIGH','MEDIUM','LOW'].includes(args.priority)) throw Error('Invalid priority.')
+      const location = args.location?.trim() || null
+      if (location && location.length > 60) throw Error('Location is too long.')
       const ticket = {id: Math.max(...tickets.map(t=>t.id)) + 1, title, priority: args.priority,
-        status:'OPEN', version:0, updatedAt:new Date().toISOString()}
+        location, resolution:null, status:'OPEN', version:0, updatedAt:new Date().toISOString()}
       tickets.unshift(ticket)
       history.set(ticket.id,[event(ticket)])
       return ticket
@@ -35,6 +43,9 @@ export function sandbox(catalog) {
     if (t.version !== args.expectedVersion) throw Error('Stale version. Fetch the ticket again.')
     if (!args.status || args.status !== ({OPEN:'IN_PROGRESS',IN_PROGRESS:'RESOLVED'})[t.status])
       throw Error('Follow OPEN → IN_PROGRESS → RESOLVED.')
+    const fix = args.resolution?.trim() || null
+    if (fix && (args.status !== 'RESOLVED' || fix.length > 300)) throw Error('Invalid resolution.')
+    t.resolution = fix
     t.status = args.status
     t.updatedAt = new Date().toISOString()
     t.version++

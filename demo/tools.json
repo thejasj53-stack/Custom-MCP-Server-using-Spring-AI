@@ -20,6 +20,10 @@
             "type": "integer",
             "format": "int64",
             "description": "Version returned by get_ticket"
+          },
+          "resolution": {
+            "type": "string",
+            "description": "Fix when resolving, up to 300 characters"
           }
         },
         "required": [
@@ -50,6 +54,10 @@
           "priority": {
             "type": "string",
             "description": "LOW, MEDIUM or HIGH"
+          },
+          "location": {
+            "type": "string",
+            "description": "Lab or PC number, up to 60 characters"
           }
         },
         "required": [

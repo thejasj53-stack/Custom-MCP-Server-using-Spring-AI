@@ -1,0 +1,29 @@
+name: Verify Desk MCP
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - run: mvn -B -ntp clean verify
+      - run: python3 scripts/smoke.py --http
+      - run: python3 scripts/smoke.py
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node demo/test.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: desk-mcp
+          path: target/desk-mcp.jar

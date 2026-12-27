@@ -1,0 +1,136 @@
+{
+  "tools": [
+    {
+      "name": "advance_ticket",
+      "title": "advance_ticket",
+      "description": "After confirmation, move OPEN to IN_PROGRESS or IN_PROGRESS to RESOLVED.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Ticket ID"
+          },
+          "status": {
+            "type": "string",
+            "description": "IN_PROGRESS or RESOLVED"
+          },
+          "expectedVersion": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Version returned by get_ticket"
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "expectedVersion"
+        ]
+      },
+      "annotations": {
+        "title": "",
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "create_ticket",
+      "title": "create_ticket",
+      "description": "Create an OPEN support ticket after user confirmation.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "description": "Issue summary, 1 to 120 characters"
+          },
+          "priority": {
+            "type": "string",
+            "description": "LOW, MEDIUM or HIGH"
+          }
+        },
+        "required": [
+          "title",
+          "priority"
+        ]
+      },
+      "annotations": {
+        "title": "",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_ticket",
+      "title": "get_ticket",
+      "description": "Get a ticket by ID, including its current version.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Ticket ID"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "annotations": {
+        "title": "",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "ticket_history",
+      "title": "ticket_history",
+      "description": "Show all status changes for a ticket in chronological order.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Ticket ID"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "annotations": {
+        "title": "",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "list_tickets",
+      "title": "list_tickets",
+      "description": "List the 50 most recently updated tickets, newest first.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": []
+      },
+      "annotations": {
+        "title": "",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    }
+  ]
+}

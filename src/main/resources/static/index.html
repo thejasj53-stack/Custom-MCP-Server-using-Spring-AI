@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Explore five support ticket tools from a Spring AI MCP server. Inspect requests and responses as you work through a ticket.">
+<title>Desk MCP · Tool playground</title>
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<header><nav>
+<b class="brand"><svg width="34" height="34" viewBox="0 0 36 36" fill="none" aria-hidden="true"><rect width="36" height="36" fill="#5945db" rx="10"/><path d="M9 13h12l6 6-6 6H9l6-6-6-6Z" stroke="white" stroke-width="2.5" stroke-linejoin="round"/><path d="M12 8h11l6 6" stroke="#c6bbff" stroke-width="2.5" stroke-linecap="round"/></svg>Desk MCP</b>
+<button class="plain" id="guide">How it works</button>
+<a href="https://github.com/thejasj53-stack/Custom-MCP-Server-using-Spring-AI" target="_blank" rel="noopener">GitHub ↗</a>
+</nav></header>
+<main>
+<div class="intro"><div><h1>Tool playground</h1>
+<p>Work through a support ticket and inspect each MCP call.</p></div>
+<div class="mode" id="mode">Connecting…</div></div>
+<section class="grid">
+<article class="desk">
+<div class="bar"><h2>Tickets <span id="count"></span></h2>
+<button id="refresh" title="List tickets" aria-label="Refresh tickets">↻</button>
+<button class="primary" id="new">＋ New ticket</button></div>
+<div id="filters" role="group" aria-label="Filter tickets"></div>
+<div id="tickets"></div>
+<div class="selection" id="selection"></div>
+</article>
+<article class="terminal">
+<div class="bar"><h2><span class="codeIcon">&gt;_</span> MCP inspector</h2>
+<button id="catalog">Tools <span id="toolCount"></span></button></div>
+<div class="call"><span id="method"></span><span id="result" aria-live="polite"></span></div>
+<div class="tabs"><button id="request">Request</button><button id="response">Response</button><button id="copy">Copy</button></div>
+<pre tabindex="0"><code id="json"></code></pre>
+<div class="bottom"><span>JSON-RPC 2.0</span><span id="callId"></span></div>
+</article>
+</section>
+<footer><span id="detail"></span><button id="reset" hidden>Reset demo</button></footer>
+<div role="alert" id="error"></div>
+</main>
+<dialog id="formDialog">
+<form id="create">
+<h2>New ticket</h2><label>Issue summary<input name="title" required maxlength="120" placeholder="e.g. VPN disconnects after login" autofocus></label>
+<label>Priority<select name="priority"><option value="LOW">Low</option><option selected value="MEDIUM">Medium</option><option value="HIGH">High</option></select></label>
+<div class="actions"><button type="button" data-close>Cancel</button><button class="primary">Create ticket</button></div>
+</form></dialog>
+<dialog id="info"><h2>How it works</h2>
+<p>Desk MCP gives an AI assistant five tools for managing support tickets. This playground acts as the client so you can see each call without an AI account.</p>
+<ol><li>Create a ticket or select one to fetch its details.</li><li>Start work, then resolve it. Each update sends the last known version so stale edits can be rejected.</li><li>Choose History to see the recorded changes. Switch between Request and Response in the inspector.</li></ol>
+<p id="explain"></p><div class="actions"><a href="https://github.com/thejasj53-stack/Custom-MCP-Server-using-Spring-AI#readme" target="_blank" rel="noopener">Run with Java ↗</a><button class="primary" data-close>Got it</button></div>
+</dialog>
+</body></html>
